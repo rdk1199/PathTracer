@@ -1,2 +1,3 @@
+#pragma once
 
-constexpr float epsilon = 0.00001f;
+constexpr float kEpsilon = 0.00001f;

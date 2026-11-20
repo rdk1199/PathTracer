@@ -6,7 +6,7 @@ global ray_intersects_aabbs
 ; inv_dir is the vector of inverses of direction i.e. if direction = (x,y,z) then inv_dir = (1/x,1/y,1/z)
 ; rsi contains pointer to AABB mins as 24 floats as (mins_x, mins_y, mins_z)
 ; rdx contains pointer to AABB maxs as 24 floats as (maxs_x, maxs_y, maxs_z)
-; return = bool - True iff any aabb was hit (we may come back and add the actual hit point(s) later)
+; return = bitmask - i'th bit set = i'th AABB hit, where i goes from lsb to msb
 
 ray_intersects_aabbs:
   xor rax, rax                  ; 
@@ -48,7 +48,7 @@ ray_intersects_aabbs:
   vcmpps ymm1, ymm0, ymm12, 1    ; check if 0 < t_max
   vcmpps ymm2, ymm9, ymm12, 1    ; check if t_min < t_max
   vpand  ymm0, ymm1, ymm2        ; valid entries have their bitmasks set for both, so this or will get final valid entries
-  vpmovmskb eax, ymm0            ; nonzero if at least one entry is valid, 0 otherwise  
+  vpmovmskb eax, ymm0            ; return the hit bitmask
   ret
 
 

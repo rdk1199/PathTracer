@@ -1,0 +1,62 @@
+#pragma once
+
+#include <cstdint>
+#include <cstdlib>
+
+#include "ray.h"
+#include "triangle.h"
+#include "constants.h"
+
+#include "vector3.h"
+
+// Assembly routines
+extern "C" {
+
+    /// @brief Check if ray intersects 8 aabbs
+    /// @param ray ray in the form origin, direction, inv_direction, 3 floats each
+    /// @param aabb_mins mins of the 8 aabbs (24 floats total as mins_x, mins_y, mins_z)
+    /// @param aabb_maxs maxs of the 8 aabbs (24 floats total as maxs_x, maxs_y, maxs_z)
+    /// @return bitmask -> bit is set iff that box is a hit (in order lsb to msb)
+    uint8_t ray_intersects_aabbs(float* ray, float* aabb_mins, float* aabb_maxs);
+}
+
+
+// scalar ray-triangle intersection implementation for now
+// Returns true if it's a hit, sets t as hit point (so hit point = origin + t * direction)
+inline bool ray_intersects_triangle(const Ray& ray, const Triangle& triangle, float& t)
+{
+    Vector3 ray_cross_edge2 = Vector3::cross(ray.dir, triangle.e2);
+    float det = Vector3::dot(triangle.e1, ray_cross_edge2);
+
+    if(std::abs(det) < kEpsilon)
+    {
+        return false;
+    }
+
+    float inv_det = 1.0f/det;
+
+    Vector3 s = ray.origin - triangle.p1;
+    float u = inv_det * (Vector3::dot(s, ray_cross_edge2));
+
+    if(u < -kEpsilon || (u - 1.0f) > kEpsilon)
+    {
+        return false;
+    }
+
+    Vector3 s_cross_e1 = Vector3::cross(s, triangle.e1);
+    float v = inv_det * Vector3::dot(ray.dir, s_cross_e1);
+
+    if(v < -kEpsilon || u + v - 1.0f > kEpsilon)
+    {
+        return false;
+    }
+
+    t = inv_det * Vector3::dot(triangle.e2, s_cross_e1);
+
+    if(t > kEpsilon)
+    {
+        return true;
+    }
+
+    return false;
+}

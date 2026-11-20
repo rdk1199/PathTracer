@@ -1,3 +1,6 @@
+#pragma once
+
+#include <algorithm>
 #include <cmath>
 
 struct Vector3
@@ -14,6 +17,30 @@ struct Vector3
 
     //Returns a unit vector in the same direction as this vector
     [[nodiscard]] inline Vector3 normalized() const;
+
+    inline static float dot(const Vector3& a, const Vector3& b)
+    {
+        return a.x * b.x + a.y * b.y + a.z * b.z;
+    }
+
+    inline static Vector3 cross(const Vector3& a, const Vector3& b)
+    {
+        return Vector3{a.y * b.z - a.z * b.y, a.z * b.x - a.x * b.z, a.x * b.y - a.y * b.x};
+    }
+
+    inline static Vector3 min(const Vector3& a, const Vector3& b)
+    {
+        return Vector3{std::min(a.x, b.x), std::min(a.y, b.y), std::min(a.z, b.z)};
+    }
+
+    inline static Vector3 max(const Vector3& a, const Vector3& b)
+    {
+        return Vector3{std::max(a.x, b.x), std::max(a.y, b.y), std::max(a.z, b.z)};
+    }
+
+    Vector3 operator-() const {
+        return Vector3{-x, -y, -z};
+    }
 };
 
 static_assert(sizeof(Vector3) == 3 * sizeof(float));
@@ -39,12 +66,7 @@ inline Vector3 operator/(const Vector3& v, float c)
     return (1.0f/c) * v;
 }
 
-inline float dot(const Vector3& a, const Vector3& b)
-{
-    return a.x * b.x + a.y * b.y + a.z * b.z;
-}
 
-inline Vector3 cross(const Vector3& a, const Vector3& b)
-{
-    return Vector3{a.y * b.z - a.z * b.y, a.z * b.x - a.x * b.z, a.x * b.y - a.y * b.x};
-}
+
+
+
