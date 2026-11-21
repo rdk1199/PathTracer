@@ -25,7 +25,6 @@ HitRecord BVHNode::ray_intersects_bvh_node(const Ray& ray, const BVHNode& node)
             record.t = std::numeric_limits<float>::max();
 
             BVHNode* const* sub_nodes = node.node_.internal_node.sub_bvhs;
-
             for(int i = 0; i < 8; i++)
             {
                 if(1 & hits >> i)

@@ -17,6 +17,7 @@ struct HitRecord
 
 struct BVHNode
 {
+    friend class BVH;
 public:
     enum class BVHNodeType {Internal, Leaf};
 
@@ -44,3 +45,13 @@ private:
     } node_;
 };
 
+class BVH
+{
+public:
+    inline static HitRecord ray_intersects_bvh(const Ray& ray, const BVH& bvh)
+    {
+        return BVHNode::ray_intersects_bvh_node(ray, bvh.root_);
+    }
+private:
+    BVHNode root_;
+};
