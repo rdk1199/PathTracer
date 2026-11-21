@@ -1,9 +1,9 @@
-SRC_DIRS := . ./Geometry
+SRC_DIRS := . ./Geometry ./IO ./Math ./Rendering ./World
 SRC_FILES := $(foreach dir, $(SRC_DIRS), $(wildcard $(dir)/*.cpp) $(wildcard $(dir)/*.h))
 ASM_SRC_FILES := $(foreach dir, $(SRC_DIRS), $(wildcard $(dir)/*.asm))
 vpath %.asm $(SRC_DIRS)
 LDFLAGS := -lpthread
-CXXFLAGS := -g -mavx -mfma -O3 -std=c++23 -I./Lib
+CXXFLAGS := -g -mavx -mfma -O3 -std=c++23 -I./Geometry -I./IO -I./Math -I./Rendering -I./World
 ASM_CXXFLAGS := -S $(CXXFLAGS)
 
 OBJ_FILES := $(addprefix build/,$(notdir $(ASM_SRC_FILES:.asm=.o)))
