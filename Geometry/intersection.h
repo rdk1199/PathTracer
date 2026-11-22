@@ -1,17 +1,18 @@
 #pragma once
 
+#include <cmath>
 #include <cstdint>
 #include <cstdlib>
 
-#include "ray.h"
-#include "triangle.h"
 #include "constants.h"
+#include "ray.h"
+#include "sphere.h"
+#include "triangle.h"
 
 #include "vector3.h"
 
 // Assembly routines
 extern "C" {
-
     /// @brief Check if ray intersects 8 aabbs
     /// @param ray ray in the form origin, direction, inv_direction, 3 floats each
     /// @param aabb_mins mins of the 8 aabbs (24 floats total as mins_x, mins_y, mins_z)
@@ -20,7 +21,6 @@ extern "C" {
     uint8_t ray_intersects_aabbs(float* ray, float* aabb_mins, float* aabb_maxs);
 }
 
-
 // scalar ray-triangle intersection implementation for now
 // Returns true if it's a hit, sets t as hit point (so hit point = origin + t * direction)
 inline bool ray_intersects_triangle(const Ray& ray, const Triangle& triangle, float& t)
@@ -28,7 +28,7 @@ inline bool ray_intersects_triangle(const Ray& ray, const Triangle& triangle, fl
     Vector3 ray_cross_edge2 = Vector3::cross(ray.dir, triangle.e2);
     float det = Vector3::dot(triangle.e1, ray_cross_edge2);
 
-    if(std::abs(det) < kEpsilon)
+    if(std::fabs(det) < kEpsilon)
     {
         return false;
     }
@@ -55,6 +55,45 @@ inline bool ray_intersects_triangle(const Ray& ray, const Triangle& triangle, fl
 
     if(t > kEpsilon)
     {
+        return true;
+    }
+
+    return false;
+}
+
+// scalar ray-sphere intersection
+inline bool ray_intersects_sphere(const Ray& ray, const Sphere& sphere, float& t)
+{
+    float dir_sq_mag = ray.dir.sq_mag();
+
+    if(dir_sq_mag < kEpsilon)
+    {
+        return false;
+    }
+
+    float r_squared = sphere.radius * sphere.radius; //TODO: This is precomputable!
+    Vector3 offset = ray.origin - sphere.center;
+    float offset_sq = offset.sq_mag();
+    float dir_dot_offset = Vector3::dot(offset, ray.dir);
+    float discriminant = dir_dot_offset * dir_dot_offset - dir_sq_mag * (offset_sq - r_squared);
+
+    if(discriminant < 0)
+    {
+        return false;
+    }
+
+    float t1 = (-dir_dot_offset - std::sqrt(discriminant))/dir_sq_mag;
+    float t2 = (-dir_dot_offset + std::sqrt(discriminant))/dir_sq_mag;
+
+    if(t1 >= 0)
+    {
+        t = t1;
+        return true;
+    }
+
+    if(t2 >= 0)
+    {
+        t = t2;
         return true;
     }
 

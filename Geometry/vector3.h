@@ -16,7 +16,7 @@ struct Vector3
     inline void normalize();
 
     //Returns a unit vector in the same direction as this vector
-    [[nodiscard]] inline Vector3 normalized() const;
+    [[nodiscard]] Vector3 normalized() const;
 
     inline static float dot(const Vector3& a, const Vector3& b)
     {

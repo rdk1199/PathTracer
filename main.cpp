@@ -19,6 +19,5 @@ int main()
     }
 
     ImageWriter::write_image_ppm("test_image", image);
-
     return 0;
 }
