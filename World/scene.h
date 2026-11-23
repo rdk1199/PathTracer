@@ -31,6 +31,14 @@ public:
                 emissive_tri_indices_.push_back(i);
             }
         }
+
+        for(size_t i = 0; i < sphere_materials_.size(); i++)
+        {
+            if(materials_[sphere_materials_[i]].emissive.sq_mag() > kEpsilon)
+            {
+                emissive_sphere_indices_.push_back(i);
+            }
+        }
     }
 
     HitRecord intersect_ray(const Ray& ray) const
@@ -65,6 +73,9 @@ private:
 
     // Indices in triangles_ of triangles which have emissive materials
     std::vector<size_t> emissive_tri_indices_;
+
+    // Indices in spheres_ of spheres which have emissive materials
+    std::vector<size_t> emissive_sphere_indices_;
 
     // bvh_ containing all scene geometry
     BVH bvh_;
