@@ -1,3 +1,4 @@
+#pragma once
 
 #include <color.h>
 
@@ -12,7 +13,7 @@ struct Material
     Color fresnel;
 };
 
-Color compute_fresnel(float metallic, const Color& base_color)
+inline Color compute_fresnel(float metallic, const Color& base_color)
 {
     return (1.0f - metallic) * (0.04 * Color::kOnes) + (metallic * base_color);
 }

@@ -1,6 +1,7 @@
 #pragma once
 
 #include <cmath>
+#include <iostream>
 
 #include <constants.h>
 #include <ray.h>
@@ -8,11 +9,9 @@
 
 class Camera
 {
-
-public: 
-
+public:
     Camera(Vector3 position, Vector3 forward, Vector3 up, int res_x, int res_y, float focal_length, float x_fov):
-        position_(position.normalized()),
+        position_(position),
         forward_(forward.normalized()),
         up_(up.normalized()),
         focal_length_(focal_length),
@@ -36,7 +35,7 @@ public:
     }
 
     // Get ray from focal point to pixel i,j on screen
-    Ray get_camera_ray(int i, int j)
+    Ray get_camera_ray(int i, int j) const
     {
         Vector3 direction = get_screen_point(i,j) - position_;
         return Ray(position_, direction);
@@ -45,7 +44,7 @@ public:
 private:
 
     // Get world position of center of pixel i, j on the screen
-    Vector3 get_screen_point(int i, int j)
+    Vector3 get_screen_point(int i, int j) const
     {
         Vector3 x_shift_from_left = (i + 0.5f) * px_width_ * right_;
         Vector3 x_shift = to_left_edge_ + x_shift_from_left;

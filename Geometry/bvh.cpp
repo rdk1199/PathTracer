@@ -1,6 +1,8 @@
 #include "bvh.h"
 
+#include <bitset>
 #include <cassert>
+#include <iostream>
 #include <limits>
 
 #include "aabb.h"
@@ -47,6 +49,8 @@ HitRecord BVHNode::ray_intersects_bvh_node(const Ray& ray, const BVHNode& node)
 {
     // TODO: Make this less gross
     HitRecord record;
+    record.hit = false;
+
     switch(node.type_)
     {
         case BVHNodeType::Internal:
@@ -68,12 +72,11 @@ HitRecord BVHNode::ray_intersects_bvh_node(const Ray& ray, const BVHNode& node)
                 {
                     HitRecord sub_hit_record = ray_intersects_bvh_node(ray, *sub_nodes[i]);
                     if(sub_hit_record.hit && sub_hit_record.t <= record.t)
-                    {
+                    { 
                         record = sub_hit_record;
                     }
                 }
             }
-
             return record;
         }
         case BVHNodeType::TriangleLeaf:

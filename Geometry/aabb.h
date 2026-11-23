@@ -26,8 +26,8 @@ struct AABB
     static AABB aabb_of_sphere(const Sphere& sphere)
     {
         float r = sphere.radius;
-        Vector3 min = sphere.center - Vector3{r/2.0f, r/2.0f, r/2.0f};
-        Vector3 max = sphere.center + Vector3{r/2.0f, r/2.0f, r/2.0f};
+        Vector3 min = sphere.center - Vector3{r, r, r};
+        Vector3 max = sphere.center + Vector3{r, r, r};
         return AABB{min,max};
     }
 
@@ -47,8 +47,6 @@ struct AABB
         return 2.0 * (diff.x * diff.y + diff.x * diff.z * diff.y * diff.z);
     }
 };
-
-
 
 // Cluster of 8 AABBs in SoA format
 struct AABBCluster

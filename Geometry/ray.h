@@ -1,5 +1,7 @@
 #pragma once
 
+#include <string>
+
 #include "vector3.h"
 
 struct Ray
@@ -13,6 +15,11 @@ struct Ray
         dir(dir_)
     {
         inv_dir = Vector3{1.0f/dir_.x, 1.0f/dir_.y, 1.0f/dir_.z};
+    }
+
+    std::string to_string() const 
+    {
+        return "origin: " + origin.to_string() + "\ndirection: " + dir.to_string();  
     }
 };
 

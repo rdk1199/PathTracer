@@ -10,24 +10,24 @@ global ray_intersects_aabbs
 
 ray_intersects_aabbs:
   xor rax, rax                  ; 
-  vbroadcastss ymm0, [edi]      ; 8 copies of origin.x
-  vbroadcastss ymm1, [edi + 4]  ; 8 copies of origin.y
-  vbroadcastss ymm2, [edi + 8]  ; 8 copies of origin.z
-  vmovups ymm3, [esi]           ; AABB x mins
-  vmovups ymm4, [esi + 32]      ; AABB y mins
-  vmovups ymm5, [esi + 64]      ; AABB z mins
-  vmovups ymm6, [edx]           ; AABB x maxs
-  vmovups ymm7, [edx + 32]      ; AABB y maxs
-  vmovups ymm8, [edx + 64]      ; AABB z maxs
+  vbroadcastss ymm0, [rdi]      ; 8 copies of origin.x
+  vbroadcastss ymm1, [rdi + 4]  ; 8 copies of origin.y
+  vbroadcastss ymm2, [rdi + 8]  ; 8 copies of origin.z
+  vmovups ymm3, [rsi]           ; AABB x mins
+  vmovups ymm4, [rsi + 32]      ; AABB y mins
+  vmovups ymm5, [rsi + 64]      ; AABB z mins
+  vmovups ymm6, [rdx]           ; AABB x maxs
+  vmovups ymm7, [rdx + 32]      ; AABB y maxs
+  vmovups ymm8, [rdx + 64]      ; AABB z maxs
   vsubps ymm3, ymm3, ymm0
   vsubps ymm6, ymm6, ymm0
   vsubps ymm4, ymm4, ymm1
   vsubps ymm7, ymm7, ymm1
   vsubps ymm5, ymm5, ymm2
   vsubps ymm8, ymm8, ymm2
-  vbroadcastss ymm9, [edi + 24]  ; 8 copies of inv_dir.x 
-  vbroadcastss ymm10, [edi + 28] ; 8 copies of inv_dir.y
-  vbroadcastss ymm11, [edi + 32] ; 8 copies of inv_dir.z
+  vbroadcastss ymm9, [rdi + 24]  ; 8 copies of inv_dir.x 
+  vbroadcastss ymm10, [rdi + 28] ; 8 copies of inv_dir.y
+  vbroadcastss ymm11, [rdi + 32] ; 8 copies of inv_dir.z
   vmulps ymm3, ymm3, ymm9        ; t1
   vmulps ymm6, ymm6, ymm9        ; t2
   vmulps ymm4, ymm4, ymm10       ; t3
@@ -48,7 +48,7 @@ ray_intersects_aabbs:
   vcmpps ymm1, ymm0, ymm12, 1    ; check if 0 < t_max
   vcmpps ymm2, ymm9, ymm12, 1    ; check if t_min < t_max
   vpand  ymm0, ymm1, ymm2        ; valid entries have their bitmasks set for both, so this or will get final valid entries
-  vpmovmskb eax, ymm0            ; return the hit bitmask
+  vmovmskps eax, ymm0            ; return the hit bitmask
   ret
 
 

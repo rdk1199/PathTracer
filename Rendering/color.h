@@ -11,7 +11,6 @@ struct Color
         b(0.0f)
     {}
 
-
     Color(float r_, float g_, float b_):
         r(r_),
         g(g_),
@@ -23,6 +22,8 @@ struct Color
         g(x),
         b(x)
     {}
+
+    float sq_mag() {return r*r + g*g + b*b;}
 
     static const Color kBlack;
     static const Color kWhite;

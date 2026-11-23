@@ -13,7 +13,7 @@ enum class Primitive {Triangle, Sphere};
 
 struct HitRecord
 {
-    bool hit;
+    bool hit = false;
     float t;
     Vector3 point;
     Vector3 normal;

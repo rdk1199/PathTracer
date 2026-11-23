@@ -2,6 +2,7 @@
 
 #include <algorithm>
 #include <cmath>
+#include <string>
 
 struct Vector3
 {
@@ -41,6 +42,11 @@ struct Vector3
     Vector3 operator-() const {
         return Vector3{-x, -y, -z};
     }
+
+    std::string to_string() const {
+        return std::to_string(x) + " " + std::to_string(y) +  " " + std::to_string(z);
+    }
+
 };
 
 static_assert(sizeof(Vector3) == 3 * sizeof(float));
