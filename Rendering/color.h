@@ -50,3 +50,8 @@ inline Color operator*(const Color& a, const Color& b)
 {
     return Color{a.r * b.r, a.g * b.g, a.b * b.b};
 }
+
+inline Color operator/(const Color& c, float d)
+{
+    return Color{c.r/d, c.g/d, c.b/d};
+}

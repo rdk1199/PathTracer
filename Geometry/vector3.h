@@ -24,6 +24,12 @@ struct Vector3
         return a.x * b.x + a.y * b.y + a.z * b.z;
     }
 
+    inline static float positive_dot(const Vector3& a, const Vector3& b)
+    {
+        float dot_product = dot(a, b);
+        return dot_product >= 0.0f ? dot_product : 0.0f;
+    }
+
     inline static Vector3 cross(const Vector3& a, const Vector3& b)
     {
         return Vector3{a.y * b.z - a.z * b.y, a.z * b.x - a.x * b.z, a.x * b.y - a.y * b.x};
@@ -47,6 +53,8 @@ struct Vector3
         return std::to_string(x) + " " + std::to_string(y) +  " " + std::to_string(z);
     }
 
+    inline static constexpr Vector3 up() {return Vector3{0.0f, 0.0f, 1.0f};}
+    inline static constexpr Vector3 right() {return Vector3{1.0f, 0.0f, 0.0f};}
 };
 
 static_assert(sizeof(Vector3) == 3 * sizeof(float));

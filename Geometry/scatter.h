@@ -34,3 +34,8 @@ inline static Vector3 refract(const Vector3 &v, const Vector3& n, float old_ior,
         return reflect(v, n);
     }
 }
+
+inline static Vector3 unit_half_vector(const Vector3& v1, const Vector3& v2)
+{
+    return (v1 + v2).normalized();
+}

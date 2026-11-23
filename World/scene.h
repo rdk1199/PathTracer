@@ -1,9 +1,11 @@
 #pragma once
 
+#include <cassert>
 #include <vector>
 
 #include <bvh.h>
 #include <constants.h>
+#include <sampling.h>
 #include <sphere.h>
 #include <triangle.h>
 
@@ -39,6 +41,8 @@ public:
                 emissive_sphere_indices_.push_back(i);
             }
         }
+
+        num_lights_ = emissive_tri_indices_.size() + emissive_sphere_indices_.size();
     }
 
     HitRecord intersect_ray(const Ray& ray) const
@@ -56,7 +60,31 @@ public:
     const Material& get_triangle_material(size_t tri_index) const {return materials_[triangle_materials_[tri_index]];}
     const Material& get_sphere_material(size_t sphere_index) const {return materials_[sphere_materials_[sphere_index]];}
 
-        
+    // returns the sampled point, sets the sample weight as well
+    Vector3 sample_light_point(RandEngine& rand_engine, float& sample_weight) const
+    {
+        // can't sample if there's no lights!
+        assert(num_lights_ > 0);
+
+        size_t light_sample = static_cast<size_t>(rand_engine.rand_int_in_range(0, num_lights_ - 1));
+
+        if(light_sample < emissive_tri_indices_.size())
+        {
+            size_t tri_index = emissive_tri_indices_[light_sample];
+            const Triangle& tri = triangles_[tri_index];
+
+            sample_weight = num_lights_ * tri.area;
+            return uniform_sample_triangle(tri, rand_engine);
+        }
+
+        else
+        {
+            size_t sphere_index = light_sample - emissive_tri_indices_.size();
+            const Sphere& sphere = spheres_[sphere_index];
+            sample_weight = num_lights_ * sphere.surface_area;
+            return uniform_sample_sphere(sphere, rand_engine);
+        }
+    }
 
 private:
     // All spheres in the scene
@@ -76,6 +104,8 @@ private:
 
     // Indices in spheres_ of spheres which have emissive materials
     std::vector<size_t> emissive_sphere_indices_;
+
+    size_t num_lights_;
 
     // bvh_ containing all scene geometry
     BVH bvh_;
