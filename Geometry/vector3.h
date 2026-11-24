@@ -45,6 +45,11 @@ struct Vector3
         return Vector3{std::max(a.x, b.x), std::max(a.y, b.y), std::max(a.z, b.z)};
     }
 
+    inline static float cos_angle_between(const Vector3& a, const Vector3 & b)
+    {
+        return dot(a.normalized(), b.normalized());
+    }
+
     Vector3 operator-() const {
         return Vector3{-x, -y, -z};
     }

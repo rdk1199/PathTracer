@@ -50,6 +50,8 @@ public:
         return BVH::ray_intersects_bvh(ray, bvh_);
     }
 
+    size_t num_lights() const {return num_lights_;}
+
     const std::vector<Material>& materials() const {return materials_;}
     const std::vector<size_t>& triangle_materials() const {return triangle_materials_;}
     const std::vector<size_t>& sphere_materials() const {return sphere_materials_;}
@@ -57,33 +59,22 @@ public:
     const std::vector<Sphere>& spheres() const {return spheres_;}
     const std::vector<Triangle>& triangles() const {return triangles_;}
 
+    const std::vector<size_t> emissive_tri_indices() const {return emissive_tri_indices_; }
+    const std::vector<size_t> emissive_sphere_indices() const {return emissive_sphere_indices_; }
+
     const Material& get_triangle_material(size_t tri_index) const {return materials_[triangle_materials_[tri_index]];}
     const Material& get_sphere_material(size_t sphere_index) const {return materials_[sphere_materials_[sphere_index]];}
 
-    // returns the sampled point, sets the sample weight as well
-    Vector3 sample_light_point(RandEngine& rand_engine, float& sample_weight) const
+    const Material& get_hit_material_from_record(const HitRecord& hit_record) const
     {
-        // can't sample if there's no lights!
-        assert(num_lights_ > 0);
-
-        size_t light_sample = static_cast<size_t>(rand_engine.rand_int_in_range(0, num_lights_ - 1));
-
-        if(light_sample < emissive_tri_indices_.size())
+        switch(hit_record.primitive)
         {
-            size_t tri_index = emissive_tri_indices_[light_sample];
-            const Triangle& tri = triangles_[tri_index];
-
-            sample_weight = num_lights_ * tri.area;
-            return uniform_sample_triangle(tri, rand_engine);
+            case Primitive::Triangle:
+                return get_triangle_material(hit_record.index);
+            case Primitive::Sphere:
+                return get_sphere_material(hit_record.index);
         }
-
-        else
-        {
-            size_t sphere_index = light_sample - emissive_tri_indices_.size();
-            const Sphere& sphere = spheres_[sphere_index];
-            sample_weight = num_lights_ * sphere.surface_area;
-            return uniform_sample_sphere(sphere, rand_engine);
-        }
+        abort();
     }
 
 private:
