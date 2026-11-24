@@ -14,7 +14,7 @@ float compute_geometric_term_for_light_sample(const Scene& scene, const Vector3&
     float cos_angle_between = std::max(Vector3::cos_angle_between(light_to_origin, signed_light_normal), 0.0f);
     float sq_distance = origin_to_light.sq_mag();
 
-    Ray origin_to_light_ray(origin, origin_to_light);
+    Ray origin_to_light_ray(origin + kEpsilon * (origin_to_light.normalized()), origin_to_light);
 
     HitRecord hit_record = scene.intersect_ray(origin_to_light_ray);
 
@@ -55,7 +55,7 @@ float light_prob_for_ray(const Ray& ray, const Scene& scene)
 
     float area = hit_record.primitive == Primitive::Triangle ?
                  scene.triangles()[hit_record.index].area :
-                 scene.spheres()[hit_record.index].surface_area;
+                 scene.spheres()[hit_record.index].surface_area/2.0f;
                 
     float area_prob = 1.0f/(scene.num_lights() * area);
     
@@ -93,14 +93,16 @@ Vector3 sample_light_point(const Scene& scene, const Vector3& origin, RandEngine
 
     else
     {
-        size_t sphere_index = light_sample - scene.emissive_tri_indices().size();
+        size_t sphere_index = scene.emissive_sphere_indices()[light_sample - scene.emissive_tri_indices().size()];
         const Sphere& sphere = scene.spheres()[sphere_index];
 
-        Vector3 light_point = uniform_sample_sphere(sphere, rand_engine);
+        // sample the sphere in the direction to the point
+        Vector3 light_point = uniform_sample_sphere_in_direction(sphere, origin - sphere.center, rand_engine);
 
         Vector3 normal = (light_point - sphere.center).normalized();
 
-        light_prob = 1.0f/(num_lights * sphere.surface_area);
+        // We sample a hemisphere, so take the surface area/2 for the sampled area
+        light_prob = 1.0f/(num_lights * (sphere.surface_area/2.0f));
         emissive = scene.materials()[scene.sphere_materials()[sphere_index]].emissive;
         geo_term = compute_geometric_term_for_light_sample(scene, origin, light_point, normal);
 

@@ -59,8 +59,8 @@ public:
     const std::vector<Sphere>& spheres() const {return spheres_;}
     const std::vector<Triangle>& triangles() const {return triangles_;}
 
-    const std::vector<size_t> emissive_tri_indices() const {return emissive_tri_indices_; }
-    const std::vector<size_t> emissive_sphere_indices() const {return emissive_sphere_indices_; }
+    const std::vector<size_t>& emissive_tri_indices() const {return emissive_tri_indices_; }
+    const std::vector<size_t>& emissive_sphere_indices() const {return emissive_sphere_indices_; }
 
     const Material& get_triangle_material(size_t tri_index) const {return materials_[triangle_materials_[tri_index]];}
     const Material& get_sphere_material(size_t sphere_index) const {return materials_[sphere_materials_[sphere_index]];}

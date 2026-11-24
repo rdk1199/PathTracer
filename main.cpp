@@ -18,15 +18,7 @@ int main()
 {
     Color purple(1.0, 0.0, 1.0);
 
-    Image image(1000, 1000);
-
-    for(size_t i = 0; i < 1000; i++)
-    {
-        for(size_t j = 0; j < 1000; j++)
-        {
-            image.set_color(i, j, purple);
-        }
-    }
+    Image image(1200, 800);
 
     Camera camera(Vector3{0,0,0}, Vector3{0, 1, 0}, Vector3{0,0,1}, 1000, 1000, 0.5f, 90);
 
@@ -34,10 +26,10 @@ int main()
     Color white{1.0f, 1.0f, 1.0f};
 
     Material red_material{red, 1.0, 1.0, 0.0, 1.0, Color::kBlack, Color::kBlack};
-    Material light{white, 1.0, 1.0, 0.0, 1.0, 30.0f * white, Color::kBlack};
+    Material light{white, 1.0, 1.0, 0.0, 1.0, 300.0f * white, Color::kBlack};
 
     Sphere sphere{Vector3{0.0f, 4.0f, 0.0f}, 1.0f};
-    Sphere sun{Vector3{1.0, -4.0, 7.0}, 1.0f};
+    Sphere sun{Vector3{-1.0, -4.0, 10.0}, 1.0f};
 
     std::vector<Sphere> spheres = {sphere, sun};
     std::vector<Material> materials = {red_material, light};
@@ -52,7 +44,7 @@ int main()
     RandEngine rand_engine(0);
 
 
-    ImageBuilder::basic_build_image(image, camera, Accumulator::accumulate, scene, rand_engine, 0.1f);
+    ImageBuilder::sample_image(image, camera, Accumulator::accumulate, scene, rand_engine, 0.1f, 1000);
 
     ImageWriter::write_image_ppm("test_image", image);
     return 0;

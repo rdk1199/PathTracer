@@ -106,7 +106,7 @@ private:
 
         bool choose_reflect = rand_engine.rand_flip(reflect_prob);
 
-        if(reflect_prob)
+        if(choose_reflect)
         {
             Vector3 reflect_dir = GGX_BRDF::cook_torrance_sample(view_dir, hit_record.normal, alpha_squared, rand_engine).normalized();
             Ray reflect_ray(hit_record.point + kEpsilon * hit_record.normal, reflect_dir);
@@ -114,10 +114,10 @@ private:
             float reflect_cook_torrance_sample_prob = GGX_BRDF::cook_torrance_sample_prob(reflect_dir, view_dir, alpha_squared, hit_record.normal);
             float light_sample_prob = light_prob_for_ray(reflect_ray, scene);
 
-            float mis_brdf_sample_weight_denom = reflect_cook_torrance_sample_prob + light_sample_prob;
+            float mis_brdf_sample_weight_denom = reflect_prob * reflect_cook_torrance_sample_prob + light_sample_prob;
 
             float mis_brdf_sample_weight = mis_brdf_sample_weight_denom > kEpsilon ?
-                                           reflect_cook_torrance_sample_prob / mis_brdf_sample_weight_denom :
+                                           (reflect_prob * reflect_cook_torrance_sample_prob) / mis_brdf_sample_weight_denom :
                                            0.0f;
 
             float indirect_cos_theta = Vector3::positive_dot(reflect_dir, hit_record.normal);

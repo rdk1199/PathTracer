@@ -23,7 +23,8 @@ Vector3 uniform_sample_triangle(const Triangle& triangle, RandEngine& rand_engin
     return triangle.p0 + r1 * triangle.e1 + r2 * triangle.e2;
 }
 
-Vector3 uniform_sample_sphere(const Sphere& sphere, RandEngine& rand_engine)
+//uniformly sample in the hemisphere around dir  
+Vector3 uniform_sample_sphere_in_direction(const Sphere& sphere, const Vector3& dir, RandEngine& rand_engine)
 {
     float theta = rand_engine.rand_float_in_range(0.0, 2 * kPi);
     float z = rand_engine.rand_float_in_range(-1.0f, 1.0f);
@@ -33,9 +34,14 @@ Vector3 uniform_sample_sphere(const Sphere& sphere, RandEngine& rand_engine)
     float cos_theta = std::cos(theta);
     float sin_theta = std::sin(theta);
 
-    Vector3 dir{sqrt_one_minus_z_sq * cos_theta, sqrt_one_minus_z_sq * sin_theta, z};
-    
-    return sphere.center + sphere.radius * dir;
+    Vector3 unit_sample{sqrt_one_minus_z_sq * cos_theta, sqrt_one_minus_z_sq * sin_theta, z};
+
+    if(Vector3::dot(unit_sample, dir) < 0)
+    {
+        unit_sample = -unit_sample;
+    }
+
+    return sphere.center + sphere.radius * unit_sample;
 }
 
 

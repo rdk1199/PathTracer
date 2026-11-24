@@ -30,9 +30,9 @@ public:
         // Write rounded values
         out << std::fixed << std::setprecision(0);
 
-        for(size_t i = 0; i < image.get_width(); i++)
+        for(size_t j = 0; j < image.get_height(); j++)
         {
-            for(size_t j = 0; j < image.get_height(); j++)
+            for(size_t i = 0; i < image.get_width(); i++)
             {
                 const Color col = 255.0f * image.get_color(i, j);
                 out << col.r << " " << col.g << " " << col.b << " ";

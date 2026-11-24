@@ -26,7 +26,7 @@ public:
         Color ks = schlick_fresnel_term(material.fresnel, unit_view, half_vector);
         Color specular_term = ggx_specular(unit_view, unit_light, half_vector, normal, material.roughness, material.fresnel);
 
-        Color kd = Color::kOnes - ks;
+        Color kd = Color::kOnes - ks; // TODO: * (1- metallic) ?
         Color diffuse_term = material.base_color * kd / kPi;
 
         return diffuse_term + specular_term;
@@ -52,7 +52,7 @@ public:
     {
         return (1.0f - alpha_squared) * ggx_sample_prob(vector, view_dir, alpha_squared, normal) + alpha_squared * cos_sample_prob(vector, normal);
     }
-    
+
 private:
 
     static Vector3 cos_sample_hemisphere(const Vector3 & normal, RandEngine& rand_engine)
