@@ -108,7 +108,7 @@ HitRecord BVHNode::ray_intersects_bvh_node(const Ray& ray, const BVHNode& node)
                 record.hit = true;
                 record.t = t;
                 record.point = ray.origin + t * ray.dir;
-                Vector3 normal = record.point - sphere.center;
+                Vector3 normal = (record.point - sphere.center).normalized();
                 record.normal = Vector3::dot(ray.dir, normal) > 0 ? -normal : normal;
                 record.primitive = Primitive::Sphere;
                 record.index = node.node_.sphere_leaf.sphere_index;

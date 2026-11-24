@@ -26,7 +26,7 @@ public:
         Color ks = schlick_fresnel_term(material.fresnel, unit_view, half_vector);
         Color specular_term = ggx_specular(unit_view, unit_light, half_vector, normal, material.roughness, material.fresnel);
 
-        Color kd = Color::kOnes - ks; // TODO: * (1- metallic) ?
+        Color kd = (1.0f - material.metallic) * (Color::kOnes - ks);
         Color diffuse_term = material.base_color * kd / kPi;
 
         return diffuse_term + specular_term;

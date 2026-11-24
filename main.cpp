@@ -24,27 +24,32 @@ int main()
 
     Color red{1.0f, 0.0f, 0.0f};
     Color white{1.0f, 1.0f, 1.0f};
+    Color green{0.0f, 0.65f, 0.0f};
 
-    Material red_material{red, 1.0, 1.0, 0.0, 1.0, Color::kBlack, Color::kBlack};
-    Material light{white, 1.0, 1.0, 0.0, 1.0, 300.0f * white, Color::kBlack};
+    Material red_material(red, 1.0, 1.0, 0.0, 1.0, Color::kBlack);
+    Material light(white, 1.0, 1.0, 0.0, 1.0, 200.0f * white);
+    Material green_material(green, 1.0, 1.0, 0.0, 1.0, Color::kBlack);
+    Material mirror(Color::kOnes, 0.0, 1.0, 1.0, 1.0, Color::kBlack);
 
     Sphere sphere{Vector3{0.0f, 4.0f, 0.0f}, 1.0f};
     Sphere sun{Vector3{-1.0, -4.0, 10.0}, 1.0f};
+    Sphere ground{Vector3{0.0f, 4.0f, -200.0f}, 199.0f};
+    Sphere mirror_sphere{Vector3{2.0f, 4.0f, 0.0f}, 1.0f};
 
-    std::vector<Sphere> spheres = {sphere, sun};
-    std::vector<Material> materials = {red_material, light};
+    std::vector<Sphere> spheres = {sphere, sun, ground, mirror_sphere};
+    std::vector<Material> materials = {red_material, light, green_material, mirror};
 
     std::vector<Triangle> tris = {};
     std::vector<size_t> tri_materials = {};
 
-    std::vector<size_t> sphere_materials = {0, 1};
+    std::vector<size_t> sphere_materials = {0, 1, 2, 3};
 
     Scene scene(spheres, sphere_materials, tris, tri_materials, materials);
 
-    RandEngine rand_engine(0);
+    RandEngine rand_engine(2572468);
 
 
-    ImageBuilder::sample_image(image, camera, Accumulator::accumulate, scene, rand_engine, 0.1f, 1000);
+    ImageBuilder::sample_image(image, camera, Accumulator::accumulate, scene, rand_engine, 0.1f, 200);
 
     ImageWriter::write_image_ppm("test_image", image);
     return 0;
