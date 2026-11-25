@@ -7,8 +7,10 @@
 #include <intersection.h>
 #include <rand_engine.h>
 #include <ray.h>
+#include <scatter.h>
 #include <scene.h>
 
+#include "btdf.h"
 #include "ggx_brdf.h"
 #include "light_sampling.h"
 
@@ -44,7 +46,7 @@ private:
         HitRecord hit_record = scene.intersect_ray(ray);
         if(!hit_record.hit)
         {
-            return accum_color;
+            return accum_color + multiplier * scene.ambient();
         }        
 
         const Material& material = (hit_record.primitive == Primitive::Triangle) ? 
@@ -109,7 +111,7 @@ private:
         if(choose_reflect)
         {
             Vector3 reflect_dir = GGX_BRDF::cook_torrance_sample(view_dir, hit_record.normal, alpha_squared, rand_engine).normalized();
-            Ray reflect_ray(hit_record.point + kEpsilon * hit_record.normal, reflect_dir);
+            Ray reflect_ray(hit_record.point + kEpsilon * hit_record.normal, reflect_dir, ray.refractive_index, ray.inside);
 
             float reflect_cook_torrance_sample_prob = GGX_BRDF::cook_torrance_sample_prob(reflect_dir, view_dir, alpha_squared, hit_record.normal);
             float light_sample_prob = light_prob_for_ray(reflect_ray, scene);
@@ -138,9 +140,22 @@ private:
         }
         else
         {
-            // TODO: refraction
-            abort();
-            return Color::kBlack;
+            float new_ior = ray.inside ? 1.0 : material.refractive_index;
+            Ray refracted_ray = refract_ray(ray, hit_record.point, hit_record.normal, new_ior);
+            bool total_internal_reflect = (Vector3::dot(refracted_ray.dir, hit_record.normal) > 0);
+
+
+            //perfect refraction only for now, so MIS weight is 1
+
+            float indirect_cos_theta = std::fabs(Vector3::dot(refracted_ray.dir, hit_record.normal));
+
+            Color distribution = total_internal_reflect ? 
+                                 GGX_BRDF::cook_torrance_brdf(view_dir, refracted_ray.dir, hit_record.normal, material) :
+                                 refractive_btdf(material, refracted_ray.refractive_index, ray.refractive_index, hit_record.normal, refracted_ray.dir);
+
+            Color new_multiplier = term_weight * indirect_cos_theta * distribution * multiplier / transmit_prob(material.opacity);
+
+            return recursive_accumulate(refracted_ray, scene, rand_engine, stop_prob, accum_color_with_direct, new_multiplier);
         }
     }
 

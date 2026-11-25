@@ -18,13 +18,15 @@ public:
           const std::vector<size_t>& sphere_materials,
           const std::vector<Triangle>& triangles,
           const std::vector<size_t>& triangle_materials,
-          const std::vector<Material>& materials):
+          const std::vector<Material>& materials,
+          const Color& ambient = Color::kBlack):
         spheres_(spheres),
         sphere_materials_(sphere_materials),
         triangles_(triangles),
         triangle_materials_(triangle_materials),
         bvh_(BVH(triangles, spheres)),
-        materials_(materials)
+        materials_(materials),
+        ambient_(ambient)
     {
         for(size_t i = 0; i < triangle_materials_.size(); i++)
         {
@@ -51,6 +53,8 @@ public:
     }
 
     size_t num_lights() const {return num_lights_;}
+
+    const Color& ambient() const {return ambient_;}
 
     const std::vector<Material>& materials() const {return materials_;}
     const std::vector<size_t>& triangle_materials() const {return triangle_materials_;}
@@ -103,5 +107,7 @@ private:
 
     // All materials in the scene
     std::vector<Material> materials_;
+
+    Color ambient_;
 };
 

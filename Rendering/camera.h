@@ -38,7 +38,9 @@ public:
     Ray get_camera_ray(int i, int j) const
     {
         Vector3 direction = get_screen_point(i,j) - position_;
-        return Ray(position_, direction);
+
+        // Assume we start in open air
+        return Ray(position_, direction, 1.0, false);
     }
 
 private:

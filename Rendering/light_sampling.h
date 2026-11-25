@@ -14,7 +14,8 @@ float compute_geometric_term_for_light_sample(const Scene& scene, const Vector3&
     float cos_angle_between = std::max(Vector3::cos_angle_between(light_to_origin, signed_light_normal), 0.0f);
     float sq_distance = origin_to_light.sq_mag();
 
-    Ray origin_to_light_ray(origin + kEpsilon * (origin_to_light.normalized()), origin_to_light);
+    // the IOR/inside parameter don't matter
+    Ray origin_to_light_ray(origin + kEpsilon * (origin_to_light.normalized()), origin_to_light, 1.0, false);
 
     HitRecord hit_record = scene.intersect_ray(origin_to_light_ray);
 
