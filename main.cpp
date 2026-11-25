@@ -1,3 +1,4 @@
+#include <chrono>
 #include <iostream>
 
 #include "Geometry/intersection.h"
@@ -19,6 +20,7 @@ int main()
     Color purple(1.0, 0.0, 1.0);
 
     Image image(1200, 800);
+    Image mt_image(1200, 800);
 
     Camera camera(Vector3{0,0,0}, Vector3{0, 1, 0}, Vector3{0,0,1}, 1200, 800, 0.5f, 90);
 
@@ -51,9 +53,19 @@ int main()
 
     RandEngine rand_engine(2572468);
 
+    auto single_thread_start = std::chrono::high_resolution_clock::now();
+    ImageBuilder::sample_image(image, camera, Accumulator::accumulate, scene, rand_engine, 0.1f, 100);
+    auto single_thread_end = std::chrono::high_resolution_clock::now();
+    auto single_thread_duration = std::chrono::duration_cast<std::chrono::seconds>(single_thread_end - single_thread_start);
+    std::cout << "Single thread time (s): " << single_thread_duration.count() << std::endl;
 
-    ImageBuilder::sample_image(image, camera, Accumulator::accumulate, scene, rand_engine, 0.1f, 1000);
+    auto multithread_start = std::chrono::high_resolution_clock::now();
+    ImageBuilder::mt_sample_image(mt_image, camera, Accumulator::accumulate, scene, rand_engine, 0.1f, 100);
+    auto multithread_end = std::chrono::high_resolution_clock::now();
+    auto multithread_duration = std::chrono::duration_cast<std::chrono::seconds>(multithread_end - multithread_start);
+    std::cout << "Multithreaded time (s): " << multithread_duration.count() << std::endl;
 
     ImageWriter::write_image_ppm("test_image", image);
+    ImageWriter::write_image_ppm("mt_test_image", mt_image);
     return 0;
 }
