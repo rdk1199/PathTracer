@@ -45,7 +45,7 @@ int main()
     std::map<std::string, Material> file_materials = SceneReader::read_mtl_file("TestFiles/GlassCornellBox.mtl");
 
     std::vector<Sphere> spheres = {sphere, sun, ground, mirror_sphere, glass_sphere};
-    std::vector<Material> materials = {file_materials.at("Beige"), light, green_material, mirror, glass};
+    std::vector<Material> materials = {file_materials.at("Red"), light, green_material, mirror, glass};
 
     std::vector<Triangle> tris = {};
     std::vector<size_t> tri_materials = {};

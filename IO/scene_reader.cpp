@@ -93,5 +93,8 @@ std::map<std::string, Material> SceneReader::read_mtl_file(const std::string& fi
         }
     }
 
+    // Finish the current material
+    name_to_material.insert({current_material, Material(base_color, roughness, refractive_index, metallic, opacity, emissive)});
+
     return name_to_material;
 }
