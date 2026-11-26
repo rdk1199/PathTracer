@@ -54,13 +54,13 @@ int main()
     RandEngine rand_engine(2572468);
 
     auto single_thread_start = std::chrono::high_resolution_clock::now();
-    ImageBuilder::sample_image(image, camera, Accumulator::accumulate, scene, rand_engine, 0.1f, 100);
+    ImageBuilder::sample_image(image, camera, Accumulator::accumulate, scene, rand_engine, 0.1f, 1000);
     auto single_thread_end = std::chrono::high_resolution_clock::now();
     auto single_thread_duration = std::chrono::duration_cast<std::chrono::seconds>(single_thread_end - single_thread_start);
     std::cout << "Single thread time (s): " << single_thread_duration.count() << std::endl;
 
     auto multithread_start = std::chrono::high_resolution_clock::now();
-    ImageBuilder::mt_sample_image(mt_image, camera, Accumulator::accumulate, scene, rand_engine, 0.1f, 100);
+    ImageBuilder::mt_sample_image(mt_image, camera, Accumulator::accumulate, scene, rand_engine, 0.1f, 1000);
     auto multithread_end = std::chrono::high_resolution_clock::now();
     auto multithread_duration = std::chrono::duration_cast<std::chrono::seconds>(multithread_end - multithread_start);
     std::cout << "Multithreaded time (s): " << multithread_duration.count() << std::endl;
