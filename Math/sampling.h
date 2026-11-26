@@ -9,7 +9,7 @@
 
 #include "rand_engine.h"
 
-Vector3 uniform_sample_triangle(const Triangle& triangle, RandEngine& rand_engine)
+inline Vector3 uniform_sample_triangle(const Triangle& triangle, RandEngine& rand_engine)
 {
     float r1 = std::sqrt(rand_engine.rand_0_1_float());
     float r2 = rand_engine.rand_0_1_float();
@@ -24,7 +24,7 @@ Vector3 uniform_sample_triangle(const Triangle& triangle, RandEngine& rand_engin
 }
 
 //uniformly sample in the hemisphere around dir  
-Vector3 uniform_sample_sphere_in_direction(const Sphere& sphere, const Vector3& dir, RandEngine& rand_engine)
+inline Vector3 uniform_sample_sphere_in_direction(const Sphere& sphere, const Vector3& dir, RandEngine& rand_engine)
 {
     float theta = rand_engine.rand_float_in_range(0.0, 2 * kPi);
     float z = rand_engine.rand_float_in_range(-1.0f, 1.0f);

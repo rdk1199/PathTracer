@@ -4,6 +4,7 @@
 #include "Geometry/intersection.h"
 #include "Geometry/sphere.h"
 #include "IO/image_writer.h"
+#include "IO/scene_reader.h"
 #include "Math/rand_engine.h"
 #include "Rendering/accumulator.h"
 #include "Rendering/camera.h"
@@ -30,9 +31,9 @@ int main()
     Color blue{0.529f, 0.808f, 0.922f};
 
     Material red_material(red, 1.0, 1.0, 0.0, 1.0, Color::kBlack);
-    Material light(white, 1.0, 1.0, 0.0, 1.0, 0.2f * white);
+    Material light(white, 1.0, 1.0, 0.0, 1.0, 50.0f * white);
     Material green_material(green, 1.0, 1.0, 0.0, 1.0, Color::kBlack);
-    Material mirror(Color::kOnes, 0.2, 1.0, 1.0, 1.0, Color::kBlack);
+    Material mirror(Color::kOnes, 0.0, 1.0, 1.0, 1.0, Color::kBlack);
     Material glass(Color::kOnes, 0.0, 1.4, 0.0, 0.0, Color::kBlack);
 
     Sphere sphere{Vector3{0.0f, 4.0f, 0.0f}, 1.0f};
@@ -41,8 +42,10 @@ int main()
     Sphere mirror_sphere{Vector3{2.0f, 4.0f, 0.0f}, 1.0f};
     Sphere glass_sphere{Vector3{-2.0f, 4.0f, 0.0f}, 1.0f};
 
+    std::map<std::string, Material> file_materials = SceneReader::read_mtl_file("TestFiles/GlassCornellBox.mtl");
+
     std::vector<Sphere> spheres = {sphere, sun, ground, mirror_sphere, glass_sphere};
-    std::vector<Material> materials = {red_material, light, green_material, mirror, glass};
+    std::vector<Material> materials = {file_materials.at("Beige"), light, green_material, mirror, glass};
 
     std::vector<Triangle> tris = {};
     std::vector<size_t> tri_materials = {};
@@ -53,11 +56,13 @@ int main()
 
     RandEngine rand_engine(2572468);
 
+    /*
     auto single_thread_start = std::chrono::high_resolution_clock::now();
     ImageBuilder::sample_image(image, camera, Accumulator::accumulate, scene, rand_engine, 0.1f, 1000);
     auto single_thread_end = std::chrono::high_resolution_clock::now();
     auto single_thread_duration = std::chrono::duration_cast<std::chrono::seconds>(single_thread_end - single_thread_start);
     std::cout << "Single thread time (s): " << single_thread_duration.count() << std::endl;
+    */  
 
     auto multithread_start = std::chrono::high_resolution_clock::now();
     ImageBuilder::mt_sample_image(mt_image, camera, Accumulator::accumulate, scene, rand_engine, 0.1f, 1000);
