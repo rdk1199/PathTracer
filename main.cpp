@@ -20,10 +20,13 @@ int main()
 {
     Color purple(1.0, 0.0, 1.0);
 
-    Image image(1200, 800);
-    Image mt_image(1200, 800);
+    size_t width = 1200;
+    size_t height = 800;
 
-    Camera camera(Vector3{0,0,0}, Vector3{0, 1, 0}, Vector3{0,0,1}, 1200, 800, 0.5f, 90);
+    Image image(width, height);
+    Image mt_image(width, height);
+
+    Camera camera(Vector3{0,-3,1}, Vector3{0, 1, 0}, Vector3{0,0,1}, width, height, 1.0f, 90);
 
     Color red{1.0f, 0.0f, 0.0f};
     Color white{1.0f, 1.0f, 1.0f};
@@ -47,12 +50,17 @@ int main()
     std::vector<Sphere> spheres = {sphere, sun, ground, mirror_sphere, glass_sphere};
     std::vector<Material> materials = {file_materials.at("Red"), light, green_material, mirror, glass};
 
-    std::vector<Triangle> tris = {};
-    std::vector<size_t> tri_materials = {};
+
+    Triangle tri {Vector3{-1.0, 2.0, 0.0}, Vector3{1.0, 2.0, 0.0}, Vector3{0.0, 2.0, 1.0}};
+
+    std::vector<Triangle> tris = {tri};
+    std::vector<size_t> tri_materials = {0};
 
     std::vector<size_t> sphere_materials = {0, 1, 2, 3, 4};
 
     Scene scene(spheres, sphere_materials, tris, tri_materials, materials, blue);
+
+    Scene cornell_box(SceneReader::read_scene_from_files("TestFiles/GlassCornellBox.obj", "TestFiles/GlassCornellBox.mtl"));
 
     RandEngine rand_engine(2572468);
 
@@ -64,13 +72,14 @@ int main()
     std::cout << "Single thread time (s): " << single_thread_duration.count() << std::endl;
     */  
 
+    
     auto multithread_start = std::chrono::high_resolution_clock::now();
-    ImageBuilder::mt_sample_image(mt_image, camera, Accumulator::accumulate, scene, rand_engine, 0.1f, 1000);
+    ImageBuilder::mt_sample_image(mt_image, camera, Accumulator::accumulate, cornell_box, rand_engine, 0.1f, 100);
     auto multithread_end = std::chrono::high_resolution_clock::now();
     auto multithread_duration = std::chrono::duration_cast<std::chrono::seconds>(multithread_end - multithread_start);
     std::cout << "Multithreaded time (s): " << multithread_duration.count() << std::endl;
+    
 
-    ImageWriter::write_image_ppm("test_image", image);
-    ImageWriter::write_image_ppm("mt_test_image", mt_image);
+    ImageWriter::write_image_ppm("cornell_box", mt_image);
     return 0;
 }

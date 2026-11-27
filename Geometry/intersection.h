@@ -35,7 +35,7 @@ inline bool ray_intersects_triangle(const Ray& ray, const Triangle& triangle, fl
 
     float inv_det = 1.0f/det;
 
-    Vector3 s = ray.origin - triangle.p1;
+    Vector3 s = ray.origin - triangle.p0;
     float u = inv_det * (Vector3::dot(s, ray_cross_edge2));
 
     if(u < -kEpsilon || (u - 1.0f) > kEpsilon)

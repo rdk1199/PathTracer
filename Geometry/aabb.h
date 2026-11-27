@@ -20,6 +20,25 @@ struct AABB
     {
         Vector3 min = Vector3::min(tri.p0, Vector3::min(tri.p1, tri.p2));
         Vector3 max = Vector3::max(tri.p0, Vector3::max(tri.p1, tri.p2));
+
+        // Don't allow a degenerate flat bounding box
+        Vector3 diff = max-min;
+
+        if(diff.x < kEpsilon)
+        {
+            min.x -= kEpsilon;
+            max.x += kEpsilon;
+        }
+        if(diff.y < kEpsilon)
+        {
+            min.y -= kEpsilon;
+            max.y += kEpsilon;
+        }
+        if(diff.z < kEpsilon)
+        {
+            min.z -= kEpsilon;
+            max.z += kEpsilon;
+        }
         return AABB{min, max};
     }
 
