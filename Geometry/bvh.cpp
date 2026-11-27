@@ -133,6 +133,7 @@ BVH::BVH(const std::vector<Triangle>& tris, const std::vector<Sphere>& spheres)
     // TODO: keep this? why not?
     assert(tris.size() + spheres.size() > 0);
 
+
     //TODO: The whole tree is on the heap for now - this will probably change
     std::vector<BVHNode*> work_list;
 
@@ -151,8 +152,24 @@ BVH::BVH(const std::vector<Triangle>& tris, const std::vector<Sphere>& spheres)
     // Greedy construction - keep going until there's < 8 elements
     while(work_list.size() > 8)
     {
+        // heuristic is to always choose the start with the smallest AABB
+        BVHNode* start{};
+        size_t best_start_index = ~0ULL;
+        float best_aabb_size = std::numeric_limits<float>::max();
+
+        for(size_t i = 0; i < work_list.size(); i++)
+        {
+            float sa = work_list[i]->aabb().surface_area();
+            if (sa < best_aabb_size)
+            {
+                best_aabb_size = sa;
+                start = work_list[i];
+                best_start_index = i;
+            }
+        }
+
+
         // construct an internal node with 8 children - first child is the start of the work list
-        BVHNode* start = work_list[0];
         BVHNode* siblings[8] = {};
         siblings[0] = start;
         AABB current_aabb = start->aabb();
@@ -161,7 +178,7 @@ BVH::BVH(const std::vector<Triangle>& tris, const std::vector<Sphere>& spheres)
         aabb_cluster.set_ith_aabb(0, start->aabb());
 
         // remove the start entry from the work_list
-        work_list[0] = work_list.back();
+        work_list[best_start_index] = work_list.back();
         work_list.pop_back();
 
         // gather 7 more children using surface area heuristic

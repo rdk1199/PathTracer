@@ -26,7 +26,7 @@ int main()
     Image image(width, height);
     Image mt_image(width, height);
 
-    Camera camera(Vector3{0,-3,1}, Vector3{0, 1, 0}, Vector3{0,0,1}, width, height, 1.0f, 90);
+    Camera camera(Vector3{-15,-15,0}, Vector3{1, 1, -0.2}, Vector3{0,0,1}, width, height, 1.0f, 90);
 
     Color red{1.0f, 0.0f, 0.0f};
     Color white{1.0f, 1.0f, 1.0f};
@@ -45,10 +45,9 @@ int main()
     Sphere mirror_sphere{Vector3{2.0f, 4.0f, 0.0f}, 1.0f};
     Sphere glass_sphere{Vector3{-2.0f, 4.0f, 0.0f}, 1.0f};
 
-    std::map<std::string, Material> file_materials = SceneReader::read_mtl_file("TestFiles/GlassCornellBox.mtl");
 
     std::vector<Sphere> spheres = {sphere, sun, ground, mirror_sphere, glass_sphere};
-    std::vector<Material> materials = {file_materials.at("Red"), light, green_material, mirror, glass};
+    std::vector<Material> materials = {red_material, light, green_material, mirror, glass};
 
 
     Triangle tri {Vector3{-1.0, 2.0, 0.0}, Vector3{1.0, 2.0, 0.0}, Vector3{0.0, 2.0, 1.0}};
@@ -60,7 +59,10 @@ int main()
 
     Scene scene(spheres, sphere_materials, tris, tri_materials, materials, blue);
 
-    Scene cornell_box(SceneReader::read_scene_from_files("TestFiles/GlassCornellBox.obj", "TestFiles/GlassCornellBox.mtl"));
+    //Scene cornell_box(SceneReader::read_scene_from_files("TestFiles/GlassCornellBox.obj", "TestFiles/GlassCornellBox.mtl"));
+    Scene dragon(SceneReader::read_scene_from_files("TestFiles/Dragon.obj", "TestFiles/Dragon.mtl"));
+
+    std::cout << "Finished constructing scene" << std::endl;
 
     RandEngine rand_engine(2572468);
 
@@ -74,12 +76,12 @@ int main()
 
     
     auto multithread_start = std::chrono::high_resolution_clock::now();
-    ImageBuilder::mt_sample_image(mt_image, camera, Accumulator::accumulate, cornell_box, rand_engine, 0.1f, 100);
+    ImageBuilder::mt_sample_image(mt_image, camera, Accumulator::accumulate, dragon, rand_engine, 0.1f, 100);
     auto multithread_end = std::chrono::high_resolution_clock::now();
     auto multithread_duration = std::chrono::duration_cast<std::chrono::seconds>(multithread_end - multithread_start);
     std::cout << "Multithreaded time (s): " << multithread_duration.count() << std::endl;
     
 
-    ImageWriter::write_image_ppm("cornell_box", mt_image);
+    ImageWriter::write_image_ppm("dragon", mt_image);
     return 0;
 }

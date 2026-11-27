@@ -3,7 +3,7 @@ CPP_FILES := $(foreach dir, $(SRC_DIRS), $(wildcard $(dir)/*.cpp))
 ASM_SRC_FILES := $(foreach dir, $(SRC_DIRS), $(wildcard $(dir)/*.asm))
 vpath %.asm $(SRC_DIRS)
 LDFLAGS := -lpthread
-CXXFLAGS := -g -mavx -mfma -O3 -std=c++23 -I./Geometry -I./IO -I./Math -I./Rendering -I./World
+CXXFLAGS := -g -pg -mavx -mfma -O3 -std=c++23 -I./Geometry -I./IO -I./Math -I./Rendering -I./World
 ASM_CXXFLAGS := -S $(CXXFLAGS)
 
 CPP_OBJ_FILES := $(patsubst ./%,build/%,$(CPP_FILES:.cpp=.o))
@@ -20,7 +20,7 @@ gdb: build/path_tracer.bin
 
 build/path_tracer.bin: $(CPP_OBJ_FILES) $(OBJ_FILES)
 	mkdir -p build
-	g++ $^ $(LDFLAGS) -o $@
+	g++ -pg $^ $(LDFLAGS) -o $@
 
 build/%.o: %.cpp
 	mkdir -p $(dir $@)
