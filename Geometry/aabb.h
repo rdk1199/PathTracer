@@ -63,7 +63,7 @@ struct AABB
     // TODO: this can be pre-computed
     float surface_area() {
         Vector3 diff = max - min;
-        return 2.0 * (diff.x * diff.y + diff.x * diff.z * diff.y * diff.z);
+        return 2.0 * (diff.x * diff.y + diff.x * diff.z + diff.y * diff.z);
     }
 };
 

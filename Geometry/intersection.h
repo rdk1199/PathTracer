@@ -19,6 +19,11 @@ extern "C" {
     /// @param aabb_maxs maxs of the 8 aabbs (24 floats total as maxs_x, maxs_y, maxs_z)
     /// @return bitmask -> bit is set iff that box is a hit (in order lsb to msb)
     uint8_t ray_intersects_aabbs(float* ray, float* aabb_mins, float* aabb_maxs);
+
+    /// Check if ray intersects 8 triangles
+    /// returns bitmask -> bit is set iff that triangle is hit (in order lsb to msb)
+    /// Also puts t values in t array
+    uint8_t ray_intersects_triangles(const float* ray, const float* tris, float epsilon, float t[8]);
 }
 
 // scalar ray-triangle intersection implementation for now

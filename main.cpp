@@ -27,6 +27,7 @@ int main()
     Image mt_image(width, height);
 
     Camera camera(Vector3{-15,-15,0}, Vector3{1, 1, -0.2}, Vector3{0,0,1}, width, height, 1.0f, 90);
+    //Camera camera(Vector3{0,-2,1}, Vector3{0, 1, 0}, Vector3{0,0,1}, width, height, 1.0f, 90);
 
     Color red{1.0f, 0.0f, 0.0f};
     Color white{1.0f, 1.0f, 1.0f};

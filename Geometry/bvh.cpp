@@ -16,12 +16,14 @@ AABB BVHNode::compute_aabb()
     case BVHNodeType::Internal:
     {
         const AABBCluster& aabbs = node_.internal_node.aabbs;
+        const size_t& num_aabbs = node_.internal_node.num_aabbs;
 
+        // assume at least one valid AABB
         Vector3 start_min = {aabbs.mins_x[0], aabbs.mins_y[0], aabbs.mins_z[0]};
         Vector3 start_max = {aabbs.maxs_x[0], aabbs.maxs_y[0], aabbs.maxs_z[0]};
         AABB out_aabb{start_min, start_max};  
 
-        for(size_t i = 1; i < 8; i++)
+        for(size_t i = 1; i < num_aabbs; i++)
         {
             Vector3 min = {aabbs.mins_x[i], aabbs.mins_y[i], aabbs.mins_z[i]};
             Vector3 max = {aabbs.maxs_x[i], aabbs.maxs_y[i], aabbs.maxs_z[i]};
@@ -32,8 +34,16 @@ AABB BVHNode::compute_aabb()
     }
     case BVHNodeType::TriangleLeaf:
     {
-        const Triangle& tri = node_.triangle_leaf.triangle;
-        return AABB::aabb_of_triangle(tri);
+        const TriangleLeaf& tri_leaf = node_.triangle_leaf;
+
+        // assume at least 1 valid tri
+        AABB aabb = AABB::aabb_of_triangle(tri_leaf.tris[0]);
+
+        for(size_t i = 0; i < tri_leaf.num_tris; i++)
+        {
+            aabb = AABB::combine(aabb, AABB::aabb_of_triangle(tri_leaf.tris[i]));
+        }
+        return aabb;
     }
     case BVHNodeType::SphereLeaf:
     {
@@ -81,23 +91,44 @@ HitRecord BVHNode::ray_intersects_bvh_node(const Ray& ray, const BVHNode& node)
         }
         case BVHNodeType::TriangleLeaf:
         {
-            float t;
-            const Triangle& tri = node.node_.triangle_leaf.triangle;
-            if(ray_intersects_triangle(ray, tri, t))
-            {
-                record.hit = true;
-                record.t = t;
-                record.point = ray.origin + t * ray.dir;
-                record.normal = Vector3::dot(ray.dir, tri.normal) > 0 ? -tri.normal : tri.normal;
-                record.primitive = Primitive::Triangle;
-                record.index = node.node_.triangle_leaf.tri_index;
-                return record;
-            }
-            else
+            const TriangleCluster& tri_cluster = node.node_.triangle_leaf.tri_cluster;
+            float t[8];
+
+            uint8_t hits = ray_intersects_triangles((float*)&ray, (float*)&tri_cluster, kEpsilon, t);
+
+            if(!hits)
             {
                 record.hit = false;
                 return record;
             }
+
+            // Could be multiple hits, so find the closest
+            float best_t = std::numeric_limits<float>::max();
+            size_t best_i = ~0ULL;
+
+            for(int i = 0; i < 8; i++)
+            {
+                if(1 & hits >> i)
+                {
+                    if(t[i] < best_t)
+                    {
+                        best_t = t[i];
+                        best_i = i;
+                    }
+                }
+            }
+
+            assert(best_i < node.node_.triangle_leaf.num_tris);
+
+            const Triangle& tri = node.node_.triangle_leaf.tris[best_i];
+
+            record.hit = true;
+            record.t = best_t;
+            record.point = ray.origin + best_t * ray.dir;
+            record.normal = Vector3::dot(ray.dir, tri.normal) > 0 ? -tri.normal : tri.normal;
+            record.primitive = Primitive::Triangle;
+            record.index = node.node_.triangle_leaf.tri_indices[best_i];
+            return record;
         }
         case BVHNodeType::SphereLeaf:
         {
@@ -127,22 +158,109 @@ HitRecord BVHNode::ray_intersects_bvh_node(const Ray& ray, const BVHNode& node)
     return record;
 }
 
+std::vector<BVHNode*> BVH::construct_triangle_leaves(const std::vector<Triangle>& triangles) const
+{
+    // ugh
+    struct IndexedTriangle
+    {
+        Triangle tri;
+        size_t index;
+        AABB aabb;
+    };
+
+    std::vector<IndexedTriangle> work_list;
+
+    // return vector
+    std::vector<BVHNode*> nodes;
+
+    for(size_t i = 0; i < triangles.size(); i++)
+    {
+        work_list.push_back(IndexedTriangle{triangles[i], i, AABB::aabb_of_triangle(triangles[i])});
+    }
+
+    Triangle tris[8];
+    size_t tri_indices[8];
+
+    while(work_list.size() > 8)
+    {
+        //find the "smallest" triangle in terms of AABB surface area;
+        float best_sa = std::numeric_limits<float>::max();
+        size_t best_i = ~0ULL;
+
+        for(size_t i = 0; i < work_list.size(); i++)
+        {
+            float sa = work_list[i].aabb.surface_area();
+            if(sa < best_sa)
+            {
+                best_i = i;
+                best_sa = sa;
+            }
+        }
+
+        tris[0] = work_list[best_i].tri;
+        tri_indices[0] = work_list[best_i].index;
+
+        AABB current_aabb = work_list[best_i].aabb;
+
+        // remove best entry
+        work_list[best_i] = work_list.back();
+        work_list.pop_back();
+
+        // add remaining items
+        for(size_t i = 1; i < 8; i++)
+        {
+            float best_sa = std::numeric_limits<float>::max();
+            size_t best_j = ~0ULL;
+
+            for(size_t j = 0; j < work_list.size(); j++)
+            {
+                AABB new_aabb =  AABB::combine(current_aabb, work_list[j].aabb);
+                float sa = new_aabb.surface_area();
+                if(sa < best_sa)
+                {
+                    best_sa = sa;
+                    best_j = j;
+                }
+            }
+
+            // found the best one
+            tris[i] = work_list[best_j].tri;
+            tri_indices[i] = work_list[best_j].index;
+
+            current_aabb = AABB::combine(current_aabb, work_list[best_j].aabb);
+
+            // remove the chosen tri
+            work_list[best_j] = work_list.back();
+            work_list.pop_back();
+        }
+
+        nodes.push_back(new BVHNode(tris, tri_indices, 8));
+    }
+
+    // Finish with remaining items
+    if(work_list.empty())
+    {
+        return nodes;
+    }
+
+    for(size_t i = 0; i < work_list.size(); i++)
+    {
+        tris[i] = work_list[i].tri;
+        tri_indices[i] = work_list[i].index;
+    }
+
+    nodes.push_back(new BVHNode(tris, tri_indices, work_list.size()));
+
+    return nodes;
+}
+
 BVH::BVH(const std::vector<Triangle>& tris, const std::vector<Sphere>& spheres)
 {
     // Don't allow empty scenes
     // TODO: keep this? why not?
     assert(tris.size() + spheres.size() > 0);
 
-
-    //TODO: The whole tree is on the heap for now - this will probably change
-    std::vector<BVHNode*> work_list;
-
-    // Put the primitives onto the work_list
-
-    for(size_t i = 0; i < tris.size(); i++)
-    {
-        work_list.push_back(new BVHNode(tris[i], i));
-    }
+    std::vector<BVHNode*> work_list = construct_triangle_leaves(tris);
 
     for(size_t i = 0; i < spheres.size(); i++)
     {
@@ -215,7 +333,7 @@ BVH::BVH(const std::vector<Triangle>& tris, const std::vector<Sphere>& spheres)
             // put the AABB in the cluster
             aabb_cluster.set_ith_aabb(i, sibling->aabb());
         }
-        work_list.push_back(new BVHNode(aabb_cluster, siblings));
+        work_list.push_back(new BVHNode(aabb_cluster, siblings, 8));
     }
 
     // Put the final remaining items under one root node
@@ -234,5 +352,5 @@ BVH::BVH(const std::vector<Triangle>& tris, const std::vector<Sphere>& spheres)
         siblings[i] = nullptr;
     }
 
-    root_ = new BVHNode(aabb_cluster, siblings);
+    root_ = new BVHNode(aabb_cluster, siblings, work_list.size());
 }
